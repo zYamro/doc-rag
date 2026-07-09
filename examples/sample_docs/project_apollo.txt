@@ -1,0 +1,28 @@
+Project Apollo - Mission Brief
+=============================
+
+1. Overview
+Project Apollo is an internal initiative to build a retrieval-augmented
+generation (RAG) platform for the engineering team. The goal is to let
+engineers ask natural-language questions across thousands of internal
+documents and receive grounded answers with citations.
+
+2. Objectives
+- Ingest technical specs, design docs, and incident reports.
+- Provide a command-line and REST API for querying.
+- Keep latency under two seconds for the 95th percentile.
+
+3. Budget and Timeline
+The total budget is 1,200,000 coins. The project runs from January to
+December. The first milestone (MVP) is due by the end of March. The lead
+engineer is Alice Chen. The infrastructure lead is Bob Martinez.
+
+4. Technology Stack
+- Embeddings: a local sentence-transformers model (all-MiniLM-L6-v2).
+- Vector database: ChromaDB with cosine similarity.
+- LLM: any OpenAI-compatible chat-completion model.
+
+5. Risks
+- Document quality varies; some PDFs are scanned images.
+- The LLM API is a traditional language model and does not expose an
+  embeddings endpoint, so vectorization must be handled independently.

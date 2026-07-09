@@ -1,0 +1,69 @@
+# ============================================================
+# DocRAG configuration
+# Copy to config.yaml and edit. ${VAR} placeholders are expanded
+# from environment variables / .env file at load time.
+# ============================================================
+
+llm:
+  # OpenAI-compatible endpoint for a TRADITIONAL language model
+  # (chat completions). Used for generation / intelligent processing ONLY.
+  # DocRAG never uses this endpoint to produce embeddings.
+  base_url: "${DOCRAG_LLM_BASE_URL}"
+  api_key: "${DOCRAG_LLM_API_KEY}"
+  model: "${DOCRAG_LLM_MODEL}"
+  temperature: 0.3
+  max_tokens: 1024
+  timeout: 60
+  # Optional extra headers forwarded to the API (e.g. provider routing).
+  # extra_headers:
+  #   X-Custom-Header: value
+
+embedding:
+  # Vectorization backend, fully independent from the LLM above.
+  #   "hashing"             - zero-dependency, instant, lexical-ish dense vectors.
+  #   "sentence-transformers" - high-quality local semantic embeddings (pip install -e ".[embeddings]").
+  #   "api"                 - a separate OpenAI-compatible /embeddings endpoint.
+  backend: "hashing"
+
+  # model used by the chosen backend:
+  #   hashing              -> ignored (uses dim)
+  #   sentence-transformers-> HF model name, e.g. "all-MiniLM-L6-v2" / "BAAI/bge-small-zh-v1.5"
+  #   api                  -> embedding model name exposed by the endpoint
+  model: "all-MiniLM-L6-v2"
+
+  # Output dimension for the hashing backend (ignored by other backends).
+  dim: 2048
+
+  # L2-normalize vectors (recommended; enables cosine via dot product).
+  normalize: true
+
+  batch_size: 64
+
+  # Only used when backend == "api":
+  base_url: "${DOCRAG_EMBEDDING_API_BASE_URL}"
+  api_key: "${DOCRAG_EMBEDDING_API_KEY}"
+
+vector_store:
+  # "chroma" (recommended, pip install -e ".[chroma]") or "numpy" (built-in fallback).
+  type: "chroma"
+  path: "./data/vectorstore"
+  collection: "documents"
+
+chunking:
+  # "characters" (recursive text splitter) or "tokens" (needs tiktoken).
+  strategy: "characters"
+  chunk_size: 800
+  overlap: 120
+  separators:
+    - "\n\n"
+    - "\n"
+    - ". "
+    - "! "
+    - "? "
+    - " "
+    - ""
+
+retrieval:
+  top_k: 5
+  # Minimum similarity (cosine) to keep a retrieved chunk, 0-1.
+  min_score: 0.0
